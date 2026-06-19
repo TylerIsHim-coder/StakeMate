@@ -1,0 +1,37 @@
+{
+  "expo": {
+    "name": "Notch",
+    "slug": "notch",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#FFFFFF",
+    "ios": {
+      "bundleIdentifier": "com.notch.app",
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSCameraUsageDescription": "Notch uses your camera to track and count your push-ups."
+      }
+    },
+    "web": {
+      "bundler": "metro"
+    },
+    "plugins": [
+      "react-native-fast-tflite",
+      [
+        "react-native-vision-camera",
+        {
+          "cameraPermissionText": "Notch uses your camera to track and count your push-ups.",
+          "enableFrameProcessors": true
+        }
+      ],
+      "./plugins/withFmtConstevalFix"
+    ],
+    "android": {
+      "permissions": [
+        "android.permission.CAMERA"
+      ],
+      "package": "com.notch.app"
+    }
+  }
+}

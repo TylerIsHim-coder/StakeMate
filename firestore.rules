@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function friendIdsOnly() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['friendIds']);
+    }
+
+    function mutualFriendUpdate() {
+      return friendIdsOnly() && (
+        request.auth.uid in request.resource.data.get('friendIds', [])
+        || request.auth.uid in resource.data.get('friendIds', [])
+      );
+    }
+
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && request.auth.uid == userId;
+      allow update: if isSignedIn() && (
+        request.auth.uid == userId
+        || mutualFriendUpdate()
+      );
+    }
+
+    match /challenges/{challengeId} {
+      allow read, write: if isSignedIn();
+    }
+  }
+}

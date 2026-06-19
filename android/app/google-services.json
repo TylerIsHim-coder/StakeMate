@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "879446624230",
+    "project_id": "notch-a8a16",
+    "storage_bucket": "notch-a8a16.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:879446624230:android:1f7c093f7f6da3f4beb827",
+        "android_client_info": {
+          "package_name": "com.notch.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "879446624230-0f59d28she65tm721343a3a246sbeg33.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDiuYHyxGiKyg0Cevv6yABccOf1PXvIWuE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "879446624230-0f59d28she65tm721343a3a246sbeg33.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "879446624230-ska6j8l3of41gd0gv7bvpcchthd0i42h.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.notch.app"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
