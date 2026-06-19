@@ -24,6 +24,46 @@ import { getGoogleClientIds, isFirebaseConfigured } from "../firebase/config";
 
 WebBrowser.maybeCompleteAuthSession();
 
+function GoogleSignInButton({ webClientId, iosClientId, busy, onError, setBusy }) {
+  const [googleRequest, googleResponse, promptGoogleSignIn] = Google.useIdTokenAuthRequest({
+    webClientId,
+    iosClientId: iosClientId || undefined,
+  });
+
+  useEffect(() => {
+    if (googleResponse?.type !== "success") return;
+    const idToken = googleResponse.params.id_token;
+    if (!idToken) {
+      onError("Google sign-in did not return an ID token.");
+      return;
+    }
+    setBusy(true);
+    signInWithGoogleIdToken(idToken)
+      .catch((err) => onError(err.message ?? "Google sign-in failed."))
+      .finally(() => setBusy(false));
+  }, [googleResponse, onError, setBusy]);
+
+  return (
+    <Pressable
+      style={[styles.socialBtn, !googleRequest && styles.btnDisabled]}
+      disabled={busy || !googleRequest}
+      onPress={() => promptGoogleSignIn()}
+    >
+      <Ionicons name="logo-google" size={18} color={C.black} />
+      <Text style={styles.socialBtnText}>Continue with Google</Text>
+    </Pressable>
+  );
+}
+
+function GoogleSignInUnavailableButton() {
+  return (
+    <Pressable style={[styles.socialBtn, styles.btnDisabled]} disabled>
+      <Ionicons name="logo-google" size={18} color={C.black} />
+      <Text style={styles.socialBtnText}>Google sign-in unavailable on web</Text>
+    </Pressable>
+  );
+}
+
 const C = {
   white: "#FFFFFF",
   black: "#000000",
@@ -44,23 +84,6 @@ export default function SignInScreen() {
   const [error, setError] = useState("");
 
   const { webClientId, iosClientId } = getGoogleClientIds();
-  const [googleRequest, googleResponse, promptGoogleSignIn] = Google.useIdTokenAuthRequest({
-    webClientId: webClientId || undefined,
-    iosClientId: iosClientId || undefined,
-  });
-
-  useEffect(() => {
-    if (googleResponse?.type !== "success") return;
-    const idToken = googleResponse.params.id_token;
-    if (!idToken) {
-      setError("Google sign-in did not return an ID token.");
-      return;
-    }
-    setBusy(true);
-    signInWithGoogleIdToken(idToken)
-      .catch((err) => setError(err.message ?? "Google sign-in failed."))
-      .finally(() => setBusy(false));
-  }, [googleResponse]);
 
   const submitEmail = async () => {
     setError("");
@@ -183,14 +206,17 @@ export default function SignInScreen() {
               <View style={styles.divider} />
             </View>
 
-            <Pressable
-              style={[styles.socialBtn, (!googleRequest || !webClientId) && styles.btnDisabled]}
-              disabled={busy || !googleRequest || !webClientId}
-              onPress={() => promptGoogleSignIn()}
-            >
-              <Ionicons name="logo-google" size={18} color={C.black} />
-              <Text style={styles.socialBtnText}>Continue with Google</Text>
-            </Pressable>
+            {webClientId ? (
+              <GoogleSignInButton
+                webClientId={webClientId}
+                iosClientId={iosClientId}
+                busy={busy}
+                onError={setError}
+                setBusy={setBusy}
+              />
+            ) : Platform.OS === "web" ? (
+              <GoogleSignInUnavailableButton />
+            ) : null}
 
             {Platform.OS === "ios" ? (
               <Pressable
